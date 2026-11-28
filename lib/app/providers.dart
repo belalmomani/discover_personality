@@ -35,7 +35,19 @@ final adServiceProvider = Provider<AdService>((ref) => AdService(
       enabled: AppConfig.adsEnabled,
       testMode: AppConfig.startIoTestMode,
       backendFactory: () => StartIoBackend(),
+      limits: _LocalAdLimits(ref.watch(localStoreProvider)),
     ));
+
+class _LocalAdLimits implements AdLimitStore {
+  _LocalAdLimits(this._store);
+  final LocalStore _store;
+  @override
+  int shownOn(String day) => _store.adsShownOn(day);
+  @override
+  DateTime? lastShown() => _store.adsLastShown();
+  @override
+  Future<void> record(String day, int count, DateTime at) => _store.recordAdShown(day, count, at);
+}
 
 final aiExplainerProvider = Provider<AiExplainer>((ref) {
   if (!AppConfig.aiConfigured) return DisabledAiExplainer();
@@ -58,9 +70,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setTheme(ThemeMode m) => _set(state.copyWith(themeMode: m));
   Future<void> setAiConsent(bool v) => _set(state.copyWith(aiConsent: v));
-  Future<void> setAdsConsent(bool v) => _set(state.copyWith(adsConsent: v));
-  /// The user answered the ads-consent prompt (or changed the choice in Settings).
-  Future<void> setAdsConsentChoice(bool accepted) => _set(state.copyWith(adsConsent: accepted, adsConsentAsked: true));
+  Future<void> setAdsConsent(bool v) => _set(state.copyWith(adsConsent: v, adsAsked: true));
   Future<void> completeOnboarding() => _set(state.copyWith(onboardingDone: true));
 }
 

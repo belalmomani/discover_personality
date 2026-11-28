@@ -13,27 +13,27 @@ class AppSettings {
     this.themeMode = ThemeMode.system,
     this.aiConsent = false,
     this.adsConsent = false,
-    this.adsConsentAsked = false,
+    this.adsAsked = false,
     this.onboardingDone = false,
   });
   final ThemeMode themeMode;
   final bool aiConsent;
   final bool adsConsent;
-  final bool adsConsentAsked;
+  final bool adsAsked;
   final bool onboardingDone;
 
   AppSettings copyWith({
     ThemeMode? themeMode,
     bool? aiConsent,
     bool? adsConsent,
-    bool? adsConsentAsked,
+    bool? adsAsked,
     bool? onboardingDone,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
         aiConsent: aiConsent ?? this.aiConsent,
         adsConsent: adsConsent ?? this.adsConsent,
-        adsConsentAsked: adsConsentAsked ?? this.adsConsentAsked,
+        adsAsked: adsAsked ?? this.adsAsked,
         onboardingDone: onboardingDone ?? this.onboardingDone,
       );
 
@@ -41,7 +41,7 @@ class AppSettings {
         'themeMode': themeMode.name,
         'aiConsent': aiConsent,
         'adsConsent': adsConsent,
-        'adsConsentAsked': adsConsentAsked,
+        'adsAsked': adsAsked,
         'onboardingDone': onboardingDone,
       };
 
@@ -51,7 +51,7 @@ class AppSettings {
             orElse: () => ThemeMode.system),
         aiConsent: (j['aiConsent'] as bool?) ?? false,
         adsConsent: (j['adsConsent'] as bool?) ?? false,
-        adsConsentAsked: (j['adsConsentAsked'] as bool?) ?? false,
+        adsAsked: (j['adsAsked'] as bool?) ?? false,
         onboardingDone: (j['onboardingDone'] as bool?) ?? false,
       );
 }
@@ -69,6 +69,9 @@ class LocalStore {
   static const _kProfile = 'profile.v1';
   static const _kObservers = 'observers.v1';
   static const _kExtraProgress = 'extra_progress.v1';
+  static const _kAdsDay = 'ads.day.v1';
+  static const _kAdsCount = 'ads.count.v1';
+  static const _kAdsLast = 'ads.last.v1';
 
   Map<String, dynamic>? _readMap(String key) {
     final s = _p.getString(key);
@@ -88,6 +91,19 @@ class LocalStore {
     } catch (_) {
       return null;
     }
+  }
+
+  // Ad limits (interstitials per day), kept on the device only.
+  int adsShownOn(String day) => _p.getString(_kAdsDay) == day ? (_p.getInt(_kAdsCount) ?? 0) : 0;
+  DateTime? adsLastShown() {
+    final ms = _p.getInt(_kAdsLast);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
+  Future<void> recordAdShown(String day, int count, DateTime at) async {
+    await _p.setString(_kAdsDay, day);
+    await _p.setInt(_kAdsCount, count);
+    await _p.setInt(_kAdsLast, at.millisecondsSinceEpoch);
   }
 
   // Progress

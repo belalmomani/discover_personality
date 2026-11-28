@@ -58,7 +58,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       }
       if (mounted) Navigator.of(context).pop();
     } on AuthException catch (e) {
-      if (mounted) setState(() => _error = 'تعذر إكمال العملية: ${e.message}');
+      if (mounted) setState(() => _error = authErrorMessage(e));
     } catch (_) {
       if (mounted) setState(() => _error = 'تحقق من اتصالك بالإنترنت وحاول مجددًا.');
     } finally {
@@ -110,4 +110,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       ),
     );
   }
+}
+
+/// Friendly Arabic text for sign-in errors (never shows raw network or server details).
+String authErrorMessage(AuthException e) {
+  final l = e.message.toLowerCase();
+  if (l.contains('socketexception') ||
+      l.contains('host lookup') ||
+      l.contains('clientexception') ||
+      l.contains('timeout') ||
+      l.contains('network')) {
+    return 'تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجددًا.';
+  }
+  if (l.contains('invalid login credentials')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+  if (l.contains('already registered') || l.contains('already been registered')) {
+    return 'هذا البريد مسجّل مسبقًا. جرّب تسجيل الدخول.';
+  }
+  if (l.contains('email not confirmed')) return 'أكّد بريدك الإلكتروني من الرسالة المرسلة إليك ثم سجّل الدخول.';
+  if (l.contains('password should be') || l.contains('weak password')) {
+    return 'كلمة المرور ضعيفة: استخدم 6 أحرف على الأقل.';
+  }
+  if (l.contains('rate limit') || l.contains('too many')) return 'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.';
+  return 'تعذر إكمال العملية. حاول مجددًا لاحقًا.';
 }

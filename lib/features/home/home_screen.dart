@@ -8,7 +8,6 @@ import '../../app/widgets.dart';
 import '../../core/config.dart';
 import '../../core/utils.dart';
 import '../../data/ads/ad_service.dart';
-import '../../data/ads/consent_region.dart';
 import '../../l10n/strings_ar.dart';
 import '../assessment/intro_screen.dart';
 import '../assessment/question_screen.dart';
@@ -37,29 +36,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _initPush();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskAdsConsent());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askAdsConsent());
   }
 
-  /// EEA/UK/CH (and unknown regions): ask once, before any ad is requested. Both answers are equally easy.
-  Future<void> _maybeAskAdsConsent() async {
+  /// Shown once, only in builds where ads are enabled. Ads never load without a "yes".
+  Future<void> _askAdsConsent() async {
     if (!AppConfig.adsEnabled || !mounted) return;
-    if (ref.read(settingsProvider).adsConsentAsked || !adsConsentRequiredNow()) return;
-    final accepted = await showDialog<bool>(
+    if (ref.read(settingsProvider).adsAsked) return;
+    final ok = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('الإعلانات وخصوصيتك'),
+        title: const Text('الإعلانات'),
         content: const Text(
-            'التطبيق مجاني ويُموَّل بالإعلانات، وتعرضها شبكة Start.io وقد تستخدم معرّف الإعلان وبيانات الجهاز لعرضها وقياسها. '
-            'إن لم توافق فلن تظهر إعلانات ولن تُجمع بيانات إعلانية. يمكنك تغيير اختيارك في أي وقت من «الإعدادات والخصوصية».'),
+            'التطبيق مجاني ويعرض إعلانات من Start.io لدعمه. قد تستخدم شبكة الإعلانات معرّف الإعلان وبيانات الجهاز لعرض الإعلانات. لا تظهر إعلانات أثناء الاختبار، ويمكنك تغيير اختيارك في أي وقت من الإعدادات.'),
         actions: [
-          FilledButton.tonal(onPressed: () => Navigator.pop(ctx, false), child: const Text('لا أوافق')),
-          FilledButton.tonal(onPressed: () => Navigator.pop(ctx, true), child: const Text('أوافق')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لا أوافق')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('أوافق')),
         ],
       ),
     );
     if (!mounted) return;
-    await ref.read(settingsProvider.notifier).setAdsConsentChoice(accepted == true);
+    await ref.read(settingsProvider.notifier).setAdsConsent(ok ?? false);
   }
 
   /// Only if the user already switched notifications on: listen for taps to open the chat.
@@ -92,8 +90,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Local-only build (no Supabase configured): no community/chat tabs, no bottom bar.
-    if (!AppConfig.supabaseConfigured) return const Scaffold(body: HomeTab());
     final pages = <Widget>[
       const HomeTab(),
       if (_index == 1) const CommunityScreen() else const SizedBox.shrink(),

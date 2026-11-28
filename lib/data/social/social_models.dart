@@ -280,6 +280,9 @@ String socialErrorMessage(Object e) {
     'already_claimed': 'حصلت على عملات اليوم بالفعل. عد غدًا.',
     'daily_coins_disabled': 'العملات اليومية غير مفعّلة حاليًا.',
     'gift_unavailable': 'هذه الهدية غير متاحة حاليًا.',
+    // Longer codes first: the lookup uses contains(), and 'blocked' is a substring of both.
+    'content_blocked': 'الرسالة تحتوي كلمات غير مسموحة.',
+    'links_blocked': 'مشاركة الروابط غير مسموحة في الدردشة.',
     'blocked': 'لا يمكن التواصل مع هذا المستخدم.',
     'banned': 'حسابك موقوف.',
     'rate_limited': 'أرسلت عددًا كبيرًا من الطلبات. انتظر قليلًا.',
@@ -291,24 +294,18 @@ String socialErrorMessage(Object e) {
     'invalid_message': 'الرسالة فارغة أو أطول من 1000 حرف.',
     'forbidden': 'غير مسموح لك بهذا الإجراء.',
     'chat_disabled': 'الدردشة مغلقة عند أحد الطرفين.',
-    'content_blocked': 'الرسالة تحتوي كلمات غير مسموحة.',
-    'links_blocked': 'مشاركة الروابط غير مسموحة في الدردشة.',
     'invalid_image': 'الصورة غير مدعومة أو أكبر من 2 ميجابايت (JPEG أو PNG أو WebP فقط).',
     'image_limit': 'وصلت إلى الحد الأقصى للصور في الساعة. حاول لاحقًا.',
     'not_authenticated': 'سجّل الدخول أولًا.',
   };
-  // Longest key first: 'content_blocked' and 'links_blocked' must win over the generic 'blocked'.
-  final keys = map.keys.toList()..sort((a, b) => b.length.compareTo(a.length));
-  for (final k in keys) {
-    if (t.contains(k)) return map[k]!;
+  for (final entry in map.entries) {
+    if (t.contains(entry.key)) return entry.value;
   }
   // Unknown error: show only a short technical hint (code + brief message) to help diagnose,
   // never a stack trace, URL or key.
   final code = RegExp(r'code:\s*([A-Za-z0-9_]{2,12})').firstMatch(t)?.group(1);
   final msg = RegExp(r'message:\s*(.{1,80}?)(?=,\s*(?:code|details|hint):|\)?\s*$)').firstMatch(t)?.group(1)?.trim();
   final safe = msg != null && !RegExp(r'(sb_|eyJ|https?://)').hasMatch(msg);
-  var hint = [if (code != null) code, if (safe) msg].join(' • ');
-  // Nothing extractable (e.g. network or parsing failure): show only the exception TYPE, never its text.
-  if (hint.isEmpty) hint = e.runtimeType.toString();
+  final hint = [if (code != null) code, if (safe) msg].join(' • ');
   return 'تعذر تنفيذ العملية. تحقق من اتصالك وحاول مجددًا.${hint.isEmpty ? "" : "\n(رمز تقني: $hint)"}';
 }
