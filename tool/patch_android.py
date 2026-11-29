@@ -155,6 +155,15 @@ if "android.permission.POST_NOTIFICATIONS" not in m:
     print("POST_NOTIFICATIONS added")
 
 if os.path.exists("android/app/google-services.json"):
+    # Collect nothing at app start: the FCM token / Firebase installation id are created only when the user turns chat
+    # notifications on (see lib/data/push/firebase_push_service.dart, setAutoInitEnabled).
+    mm = open(mp, encoding="utf-8").read()
+    if "firebase_messaging_auto_init_enabled" not in mm:
+        meta = ('    <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />\n'
+                '    <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />\n    ')
+        mm = mm.replace("</application>", meta + "</application>", 1)
+        open(mp, "w", encoding="utf-8").write(mm)
+        print("Firebase auto-init and analytics collection disabled in the manifest")
     sf = "android/settings.gradle"
     if os.path.exists(sf):
         t = open(sf, encoding="utf-8").read()

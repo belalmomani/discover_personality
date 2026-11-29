@@ -37,6 +37,7 @@ class FirebasePushService implements PushService {
       final m = FirebaseMessaging.instance;
       final settings = await m.requestPermission();
       if (settings.authorizationStatus == AuthorizationStatus.denied) return PushResult.denied;
+      await m.setAutoInitEnabled(true); // manifest keeps auto-init off, so nothing is collected before the user opts in
       final token = await m.getToken();
       if (token == null || token.isEmpty) return PushResult.failed;
       await api.registerPushToken(token);
@@ -62,6 +63,7 @@ class FirebasePushService implements PushService {
       final token = await m.getToken();
       if (token != null) await api.unregisterPushToken(token);
       await m.deleteToken();
+      await m.setAutoInitEnabled(false);
     } catch (_) {
       await api.disablePush();
     }
