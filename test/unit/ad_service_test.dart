@@ -64,7 +64,7 @@ void main() {
     expect(backend.inits + backend.banners + backend.preloads + backend.shows, 0);
   });
 
-  test('enabled but no user consent: nothing is requested', () async {
+  test('enabled but not permitted (consent required and not given): nothing is requested', () async {
     final s = make(enabled: true);
     expect(await s.bannerFor(AdPlacement.homeBanner, consent: false), isNull);
     expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: false), isFalse);
@@ -93,36 +93,15 @@ void main() {
     expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isFalse);
   });
 
-  test('interstitial: only after results, 30 min gap and 3 per day', () async {
+  test('interstitial: only after results, min gap and per-session cap', () async {
     final s = make(enabled: true);
-    const gap = Duration(minutes: 31);
     expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isTrue);
-    now = now.add(const Duration(minutes: 5));
+    now = now.add(const Duration(minutes: 1));
     expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isFalse, reason: 'too soon');
-    now = now.add(gap);
+    now = now.add(const Duration(minutes: 4));
     expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isTrue);
-    now = now.add(gap);
-    expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isTrue);
-    now = now.add(gap);
-    expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isFalse, reason: 'daily cap of 3');
-    expect(backend.shows, 3);
-  });
-
-  test('daily cap survives an app restart and resets the next day', () async {
-    final store = InMemoryAdLimitStore();
-    AdService fresh() => AdService(
-          enabled: true,
-          testMode: true,
-          backendFactory: () => backend,
-          clock: () => now,
-          limits: store,
-        );
-    for (var i = 0; i < 3; i++) {
-      expect(await fresh().maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isTrue);
-      now = now.add(const Duration(minutes: 31));
-    }
-    expect(await fresh().maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isFalse);
-    now = DateTime(2026, 1, 2, 9);
-    expect(await fresh().maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isTrue);
+    now = now.add(const Duration(minutes: 10));
+    expect(await s.maybeShowInterstitial(AdPlacement.resultsExitInterstitial, consent: true), isFalse, reason: 'session cap');
+    expect(backend.shows, 2);
   });
 }

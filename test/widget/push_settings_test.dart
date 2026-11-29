@@ -76,7 +76,7 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
-    expect(find.textContaining('تحتاج إعداد Firebase'), findsOneWidget);
+    expect(find.textContaining('غير متاحة في هذه النسخة'), findsOneWidget);
   });
 
   testWidgets('denied permission keeps the switch off and points to the phone settings', (tester) async {

@@ -104,7 +104,7 @@ class ReportBuilder {
       'اسأل شخصًا يعرفك جيدًا: هل يرى هذه الصفات فيك؟',
     ];
 
-    final summary = 'الرمز المرشح لتفضيلاتك الحالية: MBTI ${r.mbtiType}'
+    final summary = 'الرمز المرشح لتفضيلاتك الحالية (على غرار MBTI): ${r.mbtiType}'
         '${r.mbtiAnyClose ? " (مع أبعاد متقاربة)" : ""}، '
         '${r.enneagramConclusive ? "النمط ${top.type}" : "أنماط محتملة متقاربة"}، '
         'ورمز A-R-F-D ${r.arfdCode}. هذه فرضيات للتأمل وليست حكمًا نهائيًا.';

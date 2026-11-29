@@ -80,7 +80,7 @@ class ProfileScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     FilledButton(onPressed: () => pushScreen(context, const IntroScreen()), child: const Text('ابدأ الاختبار')),
                   ])
-                : Text('MBTI: ${latest.result.mbtiType}${latest.result.mbtiAnyClose ? " (أبعاد متقاربة)" : ""} • Enneagram: ${latest.result.enneagramConclusive ? "النمط ${latest.result.enneagramTop.type}" : "أنماط متقاربة"} • ${latest.result.arfdCode}'),
+                : Text('التفضيلات (على غرار MBTI): ${latest.result.mbtiType}${latest.result.mbtiAnyClose ? " (أبعاد متقاربة)" : ""} • Enneagram: ${latest.result.enneagramConclusive ? "النمط ${latest.result.enneagramTop.type}" : "أنماط متقاربة"} • ${latest.result.arfdCode}'),
           ),
           SectionCard(
             title: 'اختبارات شخصية إضافية',

@@ -12,7 +12,7 @@ class MbtiDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('تفاصيل MBTI: ${result.mbtiType}')),
+      appBar: AppBar(title: Text('تفاصيل نمط التفضيل: ${result.mbtiType}')),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(16), children: [
           const SectionCard(
